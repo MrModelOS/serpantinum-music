@@ -1,0 +1,19 @@
+{
+  "name": "Music · MrModel",
+  "description": "Pick which MPRIS player to control, loop part of a track and search your ratings. Yandex Music support is off by default.",
+  "library": "My ratings", "now": "Now playing", "source": "Player", "auto": "Automatic", "loop": "Loop", "reset": "Reset",
+  "search": "Track, artist or album", "refresh": "Refresh", "all": "All", "cancel": "Cancel", "confirm": "Remove?", "remove": "Remove",
+  "empty": "Like or dislike a track in local mode to save it here.", "noResults": "No matching ratings", "libraryError": "Could not update ratings. Refresh and retry.",
+  "localOnly": "Local ratings only. Removing one does not change Yandex Music.",
+  "title": "Music", "ratings": "Track ratings", "close": "Close",
+  "useKeys": "Send F / D to Yandex Music on Hyprland",
+  "keysDetails": "For the yandexmusic desktop app without a track link. Clicking Like or Dislike sends a shortcut to its window instead of storing a local rating.",
+  "useApi": "Use Yandex Music API for Yandex track links",
+  "apiDetails": "Reads an existing alice-mpris token from the system keyring. Fetches rating lists when the panel is visible. Changes your library only on click.",
+  "noTrack": "No track", "noPlayer": "No active player", "allowMedia": "Allow media access",
+  "start": "Start playback in a media app", "prev": "Previous", "pause": "Pause", "play": "Play", "next": "Next",
+  "like": "Like", "dislike": "Dislike", "retry": "Retry", "exec": "Ratings need the exec permission",
+  "checking": "Checking rating…", "local": "Ratings are saved on this device",
+  "desktop": "Yandex Music · F / D shortcuts", "yandex": "Yandex Music · click again to remove your rating",
+  "error": "Could not read or change the rating"
+}

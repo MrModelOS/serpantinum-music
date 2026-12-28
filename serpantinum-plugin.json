@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "api": 1,
+  "id": "mrmodel.music",
+  "version": "0.3.0",
+  "name": "@name",
+  "description": "@description",
+  "authors": ["MrModelOS"],
+  "license": "AGPL-3.0-or-later",
+  "i18n": "i18n",
+  "permissions": ["media", "exec", "network"],
+  "icon": "󰎈",
+  "contributes": {
+    "windows": [{"id":"player", "file":"Player.qml"}],
+    "launcher": [{"id":"music", "name":"@name", "file":"Search.qml", "global":true, "icon":"󰎈"}],
+    "menuItems": [{"id":"player", "name":"@ratings", "icon":"󰎈", "action":{"window":"player"}}],
+    "quickActions": [{"id":"music", "name":"@title", "icon":"󰎈", "file":"Quick.qml"}],
+    "settings": [
+      {"key":"yandexApi", "type":"switch", "label":"@useApi", "description":"@apiDetails", "default":false},
+      {"key":"desktopKeys", "type":"switch", "label":"@useKeys", "description":"@keysDetails", "default":false}
+    ]
+  }
+}
