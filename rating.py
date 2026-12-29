@@ -1,5 +1,4 @@
 """One request from the music popup. Read the selected player before acting."""
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -8,8 +7,12 @@ import sys
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
-import dbus
-from library import local
+from library import local, track_key
+
+try:
+    import dbus
+except ImportError:
+    dbus = None
 
 MPRIS = "org.mpris.MediaPlayer2."
 KINDS = {"like": "likes", "dislike": "dislikes"}
@@ -84,6 +87,8 @@ def desktop(pid, action):
 def rate(bus_name, title, url, artist, action, online, directory, desktop_keys, track_path=''):
     if not title or not bus_name.startswith(MPRIS) or (action and action not in KINDS):
         raise ValueError("Invalid request")
+    if dbus is None:
+        return 'missingDbus', ''
     bus = dbus.SessionBus()
     owner = bus.get_name_owner(bus_name)
     obj = bus.get_object(owner, "/org/mpris/MediaPlayer2", introspect=False)
@@ -113,10 +118,10 @@ def rate(bus_name, title, url, artist, action, online, directory, desktop_keys, 
                 check_track()
                 desktop(pid, action)
             return "desktop", ""
-    key = hashlib.sha256(json.dumps([title, artists, metadata.get("xesam:album"),
-                                    metadata.get("mpris:length")]).encode()).hexdigest()
-    return "local", local(directory, key, action, title, ', '.join(artists) or artist,
-                          metadata.get('xesam:album') or '')
+    album = metadata.get('xesam:album') or ''
+    artist = ', '.join(artists) or artist
+    key = track_key(title, artist, album)
+    return 'local', local(directory, key, action, title, artist, album)
 
 
 if __name__ == "__main__":

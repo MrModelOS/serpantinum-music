@@ -16,6 +16,7 @@ PluginWindow {
         ColumnLayout {
             anchors.fill: parent; anchors.margins: win.plugin.s(18); spacing: win.plugin.s(12)
             RowLayout {
+                Layout.fillHeight: false
                 PluginText {
                     text: win.plugin.t(win.library ? "library" : "title"); font.bold: true
                     font.pixelSize: win.plugin.s(18); Layout.fillWidth: true; elide: Text.ElideRight

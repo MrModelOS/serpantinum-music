@@ -15,5 +15,6 @@
   "like": "Like", "dislike": "Dislike", "retry": "Retry", "exec": "Ratings need the exec permission",
   "checking": "Checking rating…", "local": "Ratings are saved on this device",
   "desktop": "Yandex Music · F / D shortcuts", "yandex": "Yandex Music · click again to remove your rating",
+  "missingDbus": "Ratings require dbus-python (python-dbus on Arch Linux). Install it and click Retry.",
   "error": "Could not read or change the rating"
 }

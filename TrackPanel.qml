@@ -21,6 +21,7 @@ ColumnLayout {
         ? JSON.stringify([player.dbusName, player.trackTitle, (player.metadata || {})["xesam:url"] || "", player.trackArtist || "", trackPath]) : ""
     property string rating: ""
     property string mode: ""
+    readonly property bool failed: mode === "error" || mode === "missingDbus"
     property int generation: 0
     spacing: ctx.s(compact ? 6 : 12)
 
@@ -64,6 +65,7 @@ ColumnLayout {
         }
     }
     RowLayout {
+        Layout.fillHeight: false
         visible: !panel.compact && panel.players.length > 0
         PluginText { text: panel.ctx.t("source"); color: panel.ctx.theme.subtext1 }
         PluginDropdown {
@@ -75,10 +77,12 @@ ColumnLayout {
         }
     }
     Playback {
+        Layout.fillHeight: false
         Layout.fillWidth: true; ctx: panel.ctx; player: panel.player; watching: panel.watching
         compact: panel.compact; trackKey: panel.track
     }
     RowLayout {
+        Layout.fillHeight: false
         Layout.alignment: Qt.AlignHCenter; visible: !!panel.track && panel.canRun
         Repeater {
             model: ["like", "dislike"]
@@ -89,14 +93,15 @@ ColumnLayout {
                 accentColor: chosen ? (modelData === "like" ? panel.ctx.theme.green : panel.ctx.theme.red) : panel.ctx.theme.surface1
                 textColor: chosen ? panel.ctx.theme.crust : panel.ctx.theme.text
                 enabled: !job.running && ["yandex", "local", "desktop"].includes(panel.mode)
+                opacity: enabled ? 1 : 0.4
                 onClicked: panel.request(modelData)
             }
         }
-        PluginButton { text: panel.ctx.t("retry"); visible: panel.mode === "error"; enabled: !job.running; onClicked: panel.request("") }
+        PluginButton { text: panel.ctx.t("retry"); visible: panel.failed; enabled: !job.running; opacity: enabled ? 1 : 0.4; onClicked: panel.request("") }
     }
     PluginText {
         Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-        color: panel.mode === "error" ? panel.ctx.theme.red : panel.ctx.theme.subtext0
+        color: panel.failed ? panel.ctx.theme.red : panel.ctx.theme.subtext0
         font.pixelSize: panel.ctx.s(12)
         text: {
             if (!panel.canRun) return panel.ctx.t("exec");
@@ -105,4 +110,5 @@ ColumnLayout {
             return panel.ctx.t(panel.mode, panel.ctx.t("error"));
         }
     }
+    Item { Layout.fillHeight: true }
 }

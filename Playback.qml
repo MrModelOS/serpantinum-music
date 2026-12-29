@@ -19,6 +19,10 @@ ColumnLayout {
     readonly property string art: String(player?.trackArtUrl || "")
     spacing: ctx.s(compact ? 5 : 10)
 
+    component DeckButton: PluginButton {
+        opacity: enabled ? 1 : 0.4
+    }
+
     function clock(seconds) {
         const n = Math.max(0, Math.floor(seconds || 0));
         const h = Math.floor(n / 3600);
@@ -58,7 +62,7 @@ ColumnLayout {
         onTriggered: { if (deck.pending >= 0 && !bar.isDragging) deck.seek(deck.pending); deck.pending = -1; }
     }
     RowLayout {
-        Layout.fillWidth: true; spacing: deck.ctx.s(14)
+        Layout.fillWidth: true; Layout.fillHeight: false; spacing: deck.ctx.s(14)
         Rectangle {
             visible: !deck.compact
             Layout.preferredHeight: deck.ctx.s(80); Layout.preferredWidth: height
@@ -93,6 +97,7 @@ ColumnLayout {
         }
     }
     RowLayout {
+        Layout.fillHeight: false
         visible: deck.length > 0 && !!deck.player?.positionSupported
         PluginText { text: deck.clock(bar.isDragging ? bar.effectiveValue : deck.position); font.pixelSize: deck.ctx.s(12) }
         PluginSlider {
@@ -112,25 +117,33 @@ ColumnLayout {
         PluginText { text: deck.clock(deck.length); font.pixelSize: deck.ctx.s(12) }
     }
     RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        PluginButton { visible: !deck.compact; text: "−10 s"; enabled: deck.seekable; onClicked: deck.seek(deck.position - 10) }
-        PluginButton { text: deck.ctx.t("prev"); enabled: !!deck.player?.canGoPrevious; onClicked: deck.player.previous() }
-        PluginButton {
-            text: deck.ctx.t(deck.playing ? "pause" : "play"); enabled: !!deck.player?.canTogglePlaying
+        Layout.fillHeight: false; Layout.alignment: Qt.AlignHCenter
+        DeckButton { visible: !deck.compact; text: "−10 s"; enabled: deck.seekable; onClicked: deck.seek(deck.position - 10) }
+        DeckButton {
+            icon: "󰒮"; Accessible.name: deck.ctx.t("prev")
+            enabled: !!deck.player?.canGoPrevious; onClicked: deck.player.previous()
+        }
+        DeckButton {
+            icon: deck.playing ? "󰏤" : "󰐊"; Accessible.name: deck.ctx.t(deck.playing ? "pause" : "play")
+            enabled: !!deck.player?.canTogglePlaying
             accentColor: deck.ctx.theme.mauve; textColor: deck.ctx.theme.crust; onClicked: deck.player.togglePlaying()
         }
-        PluginButton { text: deck.ctx.t("next"); enabled: !!deck.player?.canGoNext; onClicked: deck.player.next() }
-        PluginButton { visible: !deck.compact; text: "+10 s"; enabled: deck.seekable; onClicked: deck.seek(deck.position + 10) }
+        DeckButton {
+            icon: "󰒭"; Accessible.name: deck.ctx.t("next")
+            enabled: !!deck.player?.canGoNext; onClicked: deck.player.next()
+        }
+        DeckButton { visible: !deck.compact; text: "+10 s"; enabled: deck.seekable; onClicked: deck.seek(deck.position + 10) }
     }
     RowLayout {
+        Layout.fillHeight: false
         visible: !deck.compact && deck.seekable; Layout.alignment: Qt.AlignHCenter
         PluginText { text: deck.ctx.t("loop"); color: deck.ctx.theme.subtext1 }
-        PluginButton { text: deck.start < 0 ? "A" : "A · " + deck.clock(deck.start); onClicked: { deck.start = deck.position; deck.end = -1; } }
-        PluginButton {
+        DeckButton { text: deck.start < 0 ? "A" : "A · " + deck.clock(deck.start); onClicked: { deck.start = deck.position; deck.end = -1; } }
+        DeckButton {
             enabled: deck.start >= 0 && deck.position >= deck.start + 1
             text: deck.end < 0 ? "B" : "B · " + deck.clock(deck.end)
             onClicked: { deck.end = deck.position; deck.seek(deck.start); }
         }
-        PluginButton { text: deck.ctx.t("reset"); enabled: deck.start >= 0; onClicked: deck.clearLoop() }
+        DeckButton { text: deck.ctx.t("reset"); enabled: deck.start >= 0; onClicked: deck.clearLoop() }
     }
 }

@@ -1,5 +1,6 @@
 """Local ratings. A passive lookup never creates a database or records a play."""
 from contextlib import closing
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -10,6 +11,30 @@ import time
 PAGE = 40
 
 
+def track_key(title, artist, album):
+    # Browser players revise the duration while buffering. Use the same metadata
+    # we can recover from earlier versions of the library, never the duration.
+    return hashlib.sha256(json.dumps([title, artist, album or '']).encode()).hexdigest()
+
+
+def migrate(con):
+    if con.execute('PRAGMA user_version').fetchone()[0] != 0:
+        return
+    with con:
+        con.execute('BEGIN IMMEDIATE')
+        rows = con.execute('SELECT id,title,artist,album,changed,rating FROM tracks JOIN ratings USING(id) '
+                           'ORDER BY changed, tracks.rowid').fetchall()
+        # Old duplicates collapse to the most recent explicit rating. Leave any
+        # hash-only entries without recoverable metadata alone.
+        for old, title, artist, album, changed, rating in rows:
+            key = track_key(title, artist, album)
+            if old != key:
+                forget(con, old)
+            con.execute('INSERT OR REPLACE INTO ratings VALUES (?,?)', (key, rating))
+            con.execute('INSERT OR REPLACE INTO tracks VALUES (?,?,?,?,?)', (key, title, artist, album, changed))
+        con.execute('PRAGMA user_version=1')
+
+
 def connect(directory):
     directory = Path(directory)
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -18,6 +43,7 @@ def connect(directory):
     con.execute('CREATE TABLE IF NOT EXISTS ratings (id TEXT PRIMARY KEY, rating TEXT)')
     con.execute('CREATE TABLE IF NOT EXISTS tracks (id TEXT PRIMARY KEY, title TEXT NOT NULL, '
                 'artist TEXT NOT NULL, album TEXT NOT NULL, changed INTEGER NOT NULL)')
+    migrate(con)
     return con
 
 

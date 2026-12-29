@@ -21,6 +21,8 @@ Press **A** where you want the loop to start. At least a second later, press **B
 
 By default, **Like** and **Dislike** save a rating on this computer. Click the same button again to clear it. **My ratings** searches by track, artist or album, even when the player is closed. Removing an entry there never changes an online account.
 
+Ratings follow the title, artists and album. Duration is ignored because some browsers change it while buffering. When upgrading from 0.3.0, duplicate entries with the same metadata keep the most recent rating.
+
 The plugin uses `media` for MPRIS and `exec` for two Python helpers. [rating.py](rating.py) checks the selected track over D-Bus. [library.py](library.py) stores the title, artists, album, rating and time for tracks you rate in `ratings.sqlite` in the plugin data folder. It doesn’t keep a listening history. The player displays local cover files only.
 
 ## Yandex Music
